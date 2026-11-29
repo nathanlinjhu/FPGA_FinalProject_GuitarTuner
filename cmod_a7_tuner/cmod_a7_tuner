@@ -8,21 +8,21 @@ set_property -dict { PACKAGE_PIN H2 IOSTANDARD LVCMOS33 } [get_ports {vauxp12}]
 set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 } [get_ports {vauxn12}]
 # vauxp12/vauxn12 use the onboard analog network for DIP pin 16. Do not tie the top-level vauxn12 signal to a constant.
 
-# A string: step = 1, Dir = 3
-set_property -dict { PACKAGE_PIN M3 IOSTANDARD LVCMOS33 } [get_ports {step_o[0]}]
-set_property -dict { PACKAGE_PIN A16 IOSTANDARD LVCMOS33 } [get_ports {dir_o[0]}]
+# A string: step = 48, Dir = 46
+set_property -dict { PACKAGE_PIN V8 IOSTANDARD LVCMOS33 } [get_ports {step_o[0]}]
+set_property -dict { PACKAGE_PIN W7 IOSTANDARD LVCMOS33 } [get_ports {dir_o[0]}]
 
-# D string: step = 6, Dir = 8
-set_property -dict { PACKAGE_PIN H1 IOSTANDARD LVCMOS33 } [get_ports {step_o[1]}]
-set_property -dict { PACKAGE_PIN B15 IOSTANDARD LVCMOS33 } [get_ports {dir_o[1]}]
+# D string: step = 43, Dir = 41  
+set_property -dict { PACKAGE_PIN W6 IOSTANDARD LVCMOS33 } [get_ports {step_o[1]}]
+set_property -dict { PACKAGE_PIN U5 IOSTANDARD LVCMOS33 } [get_ports {dir_o[1]}]
 
-# G string: step = 48, Dir = 46
-set_property -dict { PACKAGE_PIN V8 IOSTANDARD LVCMOS33 } [get_ports {step_o[2]}]
-set_property -dict { PACKAGE_PIN W7 IOSTANDARD LVCMOS33 } [get_ports {dir_o[2]}]
+# G string: step = 1, Dir = 3
+set_property -dict { PACKAGE_PIN M3 IOSTANDARD LVCMOS33 } [get_ports {step_o[2]}]
+set_property -dict { PACKAGE_PIN A16 IOSTANDARD LVCMOS33 } [get_ports {dir_o[2]}]
 
-# B string: step = 43, Dir = 41
-set_property -dict { PACKAGE_PIN W6 IOSTANDARD LVCMOS33 } [get_ports {step_o[3]}]
-set_property -dict { PACKAGE_PIN U5 IOSTANDARD LVCMOS33 } [get_ports {dir_o[3]}]
+# B string: step = 6, Dir = 8
+set_property -dict { PACKAGE_PIN H1 IOSTANDARD LVCMOS33 } [get_ports {step_o[3]}]
+set_property -dict { PACKAGE_PIN B15 IOSTANDARD LVCMOS33 } [get_ports {dir_o[3]}]
 
 # A LEDs: Green = 19, Red = 18
 set_property -dict { PACKAGE_PIN P3 IOSTANDARD LVCMOS33 } [get_ports {green_o[0]}]
