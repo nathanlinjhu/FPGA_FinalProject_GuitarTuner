@@ -148,7 +148,7 @@ begin
     done_o=>done_o,
     fault_o=>fault_o
   );
-
+  -- Can make this a generate loop if you want to generalize for more than 4 strings. The stepper_channel entity is generic for the maximum number of steps, so it can be used for any string.
   motors: for i in 0 to 3 generate
     driver: entity work.stepper_channel
       generic map(MAX_COUNT=>MAX_STEPS)

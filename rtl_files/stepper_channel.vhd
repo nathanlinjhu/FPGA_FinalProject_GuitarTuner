@@ -8,9 +8,9 @@ entity stepper_channel is
   -- DIR_SETUP_CYLES = Delay between setting direction and first STEP pulse
   -- MAX_COUNT = max pulses per command cycle
   generic (HIGH_CYCLES : positive := 120; 
-	   PERIOD_CYCLES : positive := 120000;
+	         PERIOD_CYCLES : positive := 120000;
            DIR_SETUP_CYCLES : positive := 120; 
-	   MAX_COUNT : positive := 4);
+	         MAX_COUNT : positive := 4);
 
   --abort_i = cancel movement (stop correction)
   --go_i = Start a correction when idle

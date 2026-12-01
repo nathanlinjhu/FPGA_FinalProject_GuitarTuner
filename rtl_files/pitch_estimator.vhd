@@ -179,6 +179,7 @@ begin
                             end if;
                         end if;
 		    -- If we are on the last string, then we are done, otherwise, check the next string
+            -- Also note that s can be a generic for the number of strings, and LOW_BIN and HIGH_BIN can be calculated based on the target frequency and tolerance for each string
                         if s = 3 then
                             state <= FINISHED;
                         else

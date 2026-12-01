@@ -11,18 +11,22 @@ package tuner_pkg is
   -- Custom type that holds info for each of the strings
   -- Indices: 0=A2, 1=D3, 2=G3, 3=B3
   type int4_t is array (0 to 3) of integer;
+  -- If you want to make this generalizable, you can use a generic for the number of strings and then define a type like this:
+  -- type int_n_t is array (0 to N-1) of integer;
 
   --TARGET_Q8 was found by string target frequency, times 4096/4000 times 256 and then rounded to try and eliminate fractions
   constant TARGET_Q8 : int4_t := (28836,38491,51380,64734);
-  constant TOL_Q8 : int4_t := (128,128,149,187); -- approximately +/-5 cents of tolerance
+  constant TOL_Q8 : int4_t := (300,300,300,300); --tolerance to be considered in tune
+  -- If the generic type is used, inputs here will need to be updated to use a loop to calculate the values for each string based on its target frequency.
 
   -- Bins that will be accepted for the tuning range of each string
   constant LOW_BIN : int4_t := (103,141,191,243);
   constant HIGH_BIN : int4_t := (122,160,210,263);
+  -- Can update this to be a generic type as well, but will need to calculate the values for each string based on its target frequency and tolerance.
 
  --MAX_STEPS is times STEP can change in a cycle, CONFIRM_FRAMES is how many times to check in tune before stopping
-  constant MAX_STEPS : positive := 4;
-  constant CONFIRM_FRAMES : positive := 3;
+  constant MAX_STEPS : positive := 100;
+  constant CONFIRM_FRAMES : positive := 2;
 
   -- MIN_FFT_POWER_LOG2 is minimum power (real^2 +imag^2)
   constant MIN_FFT_POWER_LOG2 : natural := 32; -- unscaled power threshold = 2^32
