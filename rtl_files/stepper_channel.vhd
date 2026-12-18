@@ -3,14 +3,14 @@ library ieee;
 use ieee.std_logic_1164.all;
 
 entity stepper_channel is
-  -- HIGH_CYCLES = how long step stays high for (10 us)
+  -- HIGH_CYCLES = how long step stays high for
   -- PERIOD_CYCLES = time between successive STEP rising edges
   -- DIR_SETUP_CYLES = Delay between setting direction and first STEP pulse
   -- MAX_COUNT = max pulses per command cycle
-  generic (HIGH_CYCLES : positive := 120; 
-	         PERIOD_CYCLES : positive := 120000;
+  generic (HIGH_CYCLES : positive := 6000; 
+	   PERIOD_CYCLES : positive := 12000;
            DIR_SETUP_CYCLES : positive := 120; 
-	         MAX_COUNT : positive := 4);
+	   MAX_COUNT : positive := 100);
 
   --abort_i = cancel movement (stop correction)
   --go_i = Start a correction when idle
@@ -24,8 +24,8 @@ entity stepper_channel is
 	abort_i : in std_logic;
 	go_i : in std_logic;
 	dir_i : in std_logic;
-  count_i : in integer;
-  step_o : out std_logic;
+        count_i : in integer;
+        step_o : out std_logic;
 	dir_o : out std_logic;
 	busy_o : out std_logic
 	);
