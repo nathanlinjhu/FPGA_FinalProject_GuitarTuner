@@ -7,7 +7,7 @@ entity tuner_control is
 	 -- Limit an individual operation to 3 seconds
           WATCHDOG_TICKS : positive := WATCHDOG_CYCLES;
           SESSION_TICKS : positive := SESSION_CYCLES;
-          MAX_SESSION_STEPS : positive := 200);
+          MAX_SESSION_STEPS : positive := 100000);
  	  -- Limit total commanded movement during attempt to tune
 
   port(
@@ -67,7 +67,7 @@ architecture rtl of tuner_control is
   signal settle_count : natural range 0 to SETTLE_TICKS-1 := 0;
   signal watchdog : natural range 0 to WATCHDOG_TICKS-1 := 0;
   signal session_count : natural range 0 to SESSION_TICKS-1 := 0;
-  signal streak : natural range 0 to CONFIRM_FRAMES := 0;
+  signal streak : natural range 0 to CONFIRM_FRAMES+1 := 0;
   signal counts : int4_t := (others => 0);
   signal totals : int4_t := (others => 0);
   signal dirs,green,red : std_logic_vector(3 downto 0) := (others=>'0');
@@ -96,7 +96,7 @@ begin
   process(clk)
     -- error = input frequency - target
     -- error_mag = absolute value of error
-    -- n = requested pulses for given error (need 1-4 pulses) (NEEDS EDITS PROBABLY, DRIVES M0, M1, M2!!!!!! **************************)
+    -- n = requested pulses for given error (need 1-4 pulses)
     -- all_ok = every string is valid and within tolerance
     -- any_move = at least one string needs suning still
     -- limit_hit = proposed correction woudl exceed max movement parameters
@@ -110,7 +110,7 @@ begin
   begin
     if rising_edge(clk) then
       if rst='1' then
-        state<=IDLE;
+        state<=REQUEST_FRAME;
         green<=(others=>'0');
         red<=(others=>'0');
         counts<=(others=>0);
@@ -158,7 +158,7 @@ begin
 	      -- Check each string; initialize for no movement/LED
               for i in 0 to 3 loop
                 n:=0;
-	              green(i)<='0';
+	        green(i)<='0';
                 red(i)<='0';
 		--Invalid string keeps zero requested pulses; LEDs off; completion will be disallowed
                 if (valid_i(i)='0') then
@@ -190,8 +190,8 @@ begin
                       dirs(i)<=not TIGHTEN_DIR(i);
                     end if;
 
-                    if error_mag>1049 then n:=MAX_STEPS; -- >~4 Hz
-                    elsif error_mag>262 then n:=2;else n:=1;end if;
+                    if error_mag>1049 then n:=MAX_STEPS; 
+                    elsif error_mag>262 then n:=MAX_STEPS/2;else n:=MAX_STEPS/4;end if;
                   end if;
                 end if;
                 if n>MAX_STEPS then n:=MAX_STEPS;end if;
@@ -246,7 +246,7 @@ begin
             if motor_busy_i="0000" then 
 	      settle_count<=0;
 	      state<=SETTLING;
-            elsif (watchdog=WATCHDOG_TICKS-1) then           	   	  	      state<=STOPPED;
+            elsif (watchdog=WATCHDOG_TICKS-1) then state<=STOPPED;
 	      fault<='1';
             else 
 	      watchdog<=watchdog+1;
