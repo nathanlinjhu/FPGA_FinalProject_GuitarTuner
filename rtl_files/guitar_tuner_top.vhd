@@ -61,7 +61,15 @@ end component;
   signal counts : int4_t;
   signal adc_resetn : std_logic;
 
+
+-- to test FFT outputs
+--constant ENABLE_MOTORS : boolean := false;
+--signal motor_go_safe : std_logic;
+--END TEST
 begin
+--TEST
+--motor_go_safe <= motor_go when ENABLE_MOTORS else '0';
+--END TEST
   adc_resetn <= not rst;
   -- Artix-7 initialization supplies a power-on reset without using either button.
   rst<='1' when por_count/=255 else '0';
@@ -148,20 +156,21 @@ begin
     done_o=>done_o,
     fault_o=>fault_o
   );
+
   -- Can make this a generate loop if you want to generalize for more than 4 strings. The stepper_channel entity is generic for the maximum number of steps, so it can be used for any string.
   motors: for i in 0 to 3 generate
     driver: entity work.stepper_channel
       generic map(MAX_COUNT=>MAX_STEPS)
       port map(
-        clk,
-        rst,
-	abort_all,
-	motor_go,
-	motor_dir(i),
-	counts(i),
-	step_o(i),
-	dir_o(i),
-	motor_busy(i)
+        clk =>clk,
+        rst =>rst,
+	    abort_i => abort_all,
+	    go_i =>motor_go, -- Originally "motor_go" or _"motor_go_safe"
+	    dir_i => motor_dir(i),
+	    count_i =>counts(i),
+	    step_o =>step_o(i),
+	    dir_o =>dir_o(i),
+	    busy_o => motor_busy(i)
       );
   end generate;
 end;
