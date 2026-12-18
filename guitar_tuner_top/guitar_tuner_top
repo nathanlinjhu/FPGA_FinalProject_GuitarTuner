@@ -59,9 +59,18 @@ end component;
   signal motor_dir : std_logic_vector(3 downto 0);
   signal pitch : int4_t;
   signal counts : int4_t;
+  signal adc_resetn : std_logic;
 
+
+-- to test FFT outputs
+--constant ENABLE_MOTORS : boolean := false;
+--signal motor_go_safe : std_logic;
+--END TEST
 begin
-
+--TEST
+--motor_go_safe <= motor_go when ENABLE_MOTORS else '0';
+--END TEST
+  adc_resetn <= not rst;
   -- Artix-7 initialization supplies a power-on reset without using either button.
   rst<='1' when por_count/=255 else '0';
   process(clk) 
@@ -88,7 +97,7 @@ begin
   adc: xadc_wiz_0 port map(
     m_axis_aclk=>clk,
     s_axis_aclk=>clk,
-    m_axis_resetn=>not rst,
+    m_axis_resetn=>adc_resetn,
     m_axis_tvalid=>adc_valid,
     m_axis_tready=>'1',
     m_axis_tdata=>adc_data,
@@ -105,7 +114,7 @@ begin
     busy_out=>open
     );
 
-  buttons: entity button_inputs port map(
+  buttons: entity work.button_inputs port map(
     clk,
     rst,
     btn(0),
@@ -114,7 +123,7 @@ begin
     stop_press
   );
 
-  measurement: entity fft_measurement port map(
+  measurement: entity work.fft_measurement port map(
     clk,
     rst,
     abort_all,
@@ -127,7 +136,7 @@ begin
     pitch
    );
 
-  control: entity tuner_control port map(
+  control: entity work.tuner_control port map(
     clk=>clk,
     rst=>rst,
     start_i=>start_press,
@@ -148,24 +157,20 @@ begin
     fault_o=>fault_o
   );
 
+  -- Can make this a generate loop if you want to generalize for more than 4 strings. The stepper_channel entity is generic for the maximum number of steps, so it can be used for any string.
   motors: for i in 0 to 3 generate
-    driver: entity stepper_channel
+    driver: entity work.stepper_channel
       generic map(MAX_COUNT=>MAX_STEPS)
       port map(
-        clk,
-        rst,
-	abort_all,
-	motor_go,
-	motor_dir(i),
-	counts(i),
-	step_o(i),
-	dir_o(i),
-	motor_busy(i)
+        clk =>clk,
+        rst =>rst,
+	    abort_i => abort_all,
+	    go_i =>motor_go, -- Originally "motor_go" or _"motor_go_safe"
+	    dir_i => motor_dir(i),
+	    count_i =>counts(i),
+	    step_o =>step_o(i),
+	    dir_o =>dir_o(i),
+	    busy_o => motor_busy(i)
       );
   end generate;
 end;
-
-
-
-
-
